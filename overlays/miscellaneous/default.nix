@@ -33,4 +33,19 @@ final: prev: {
           ++ [./fugitive-use-pager-config.diff];
       });
   });
+
+  nix-index-unwrapped = prev.nix-index-unwrapped.overrideAttrs (
+    _finalAttrs: prevAttrs:
+      assert prevAttrs.version == "0.1.11"; {
+        patches =
+          (prevAttrs.patches or [])
+          ++ [
+            (final.fetchpatch2 {
+              name = "nixenv-error-fix.patch";
+              url = "https://github.com/NixOS/nix-index/compare/059454beac4b11efd4c613143933ea69427dc0c1...973c6f2ba5ee2347b18eb5de1bce4ae7f965c60f.patch?full_index=1";
+              hash = "sha256-7+v4JvHRPwNHfcQ7fJ+ZhzVqDMeXG7gKr5W0jlktZUs=";
+            })
+          ];
+      }
+  );
 }

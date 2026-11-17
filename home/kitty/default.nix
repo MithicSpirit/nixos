@@ -12,8 +12,13 @@
 
     settings = let
       colors = (import (root + /common/colorscheme.nix)).hash;
+      font = config.programs.kitty.font.name;
     in {
       update_check_interval = 0;
+
+      bold_font = "${font} Bold";
+      italic_font = "${font} Italic";
+      bold_italic_font = "${font} Bold Italic";
 
       disable_ligatures = "cursor";
       text_composition_strategy = "legacy";
