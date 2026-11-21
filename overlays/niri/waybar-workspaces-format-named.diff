@@ -1,8 +1,8 @@
 diff --git a/man/waybar-niri-workspaces.5.scd b/man/waybar-niri-workspaces.5.scd
-index 4be85eb3..908cab55 100644
+index 636081a0..95ea870f 100644
 --- a/man/waybar-niri-workspaces.5.scd
 +++ b/man/waybar-niri-workspaces.5.scd
-@@ -19,12 +19,16 @@ Addressed by *niri/workspaces*
+@@ -41,12 +41,16 @@ If none of the sorting options are enabled, workspaces keep their output/index o
  
  *format*: ++
  	typeof: string ++
@@ -19,35 +19,78 @@ index 4be85eb3..908cab55 100644
  
  *disable-click*: ++
  	typeof: bool ++
-diff --git a/src/modules/niri/workspaces.cpp b/src/modules/niri/workspaces.cpp
-index 97d15215..cce77d96 100644
---- a/src/modules/niri/workspaces.cpp
-+++ b/src/modules/niri/workspaces.cpp
-@@ -92,19 +92,26 @@ void Workspaces::doUpdate() {
-       name = ws["name"].asString();
-     } else {
-       name = std::to_string(ws["idx"].asUInt());
-     }
-     button.set_name("niri-workspace-" + name);
+diff --git a/src/modules/niri/workspace.cpp b/src/modules/niri/workspace.cpp
+index e1576858..065f5ed8 100644
+--- a/src/modules/niri/workspace.cpp
++++ b/src/modules/niri/workspace.cpp
+@@ -74,13 +74,20 @@ void Workspace::update(const Json::Value& data, const std::vector<Json::Value>&
+   }
  
--    if (config_["format"].isString()) {
-+    if (ws["name"] && config_["format-named"].isString()) {
-+      auto format = config_["format-named"].asString();
-+      name = fmt::format(fmt::runtime(format), fmt::arg("icon", getIcon(name, ws)),
-+                         fmt::arg("value", name), fmt::arg("name", ws["name"].asString()),
-+                         fmt::arg("index", ws["idx"].asUInt()),
-+                         fmt::arg("output", ws["output"].asString()));
-+    } else if (config_["format"].isString()) {
-       auto format = config_["format"].asString();
-       name = fmt::format(fmt::runtime(format), fmt::arg("icon", getIcon(name, ws)),
-                          fmt::arg("value", name), fmt::arg("name", ws["name"].asString()),
-                          fmt::arg("index", ws["idx"].asUInt()),
-                          fmt::arg("output", ws["output"].asString()));
-     }
+   button_.set_name("niri-workspace-" + name);
+ 
+   const auto& cfg = manager_.config();
+ 
+-  if (cfg["format"].isString()) {
++  if (data["name"] && cfg["format-named"].isString()) {
++    auto format = cfg["format-named"].asString();
++    name = fmt::format(fmt::runtime(format), fmt::arg("icon", manager_.getIcon(name, data)),
++                       fmt::arg("value", name), fmt::arg("name", data["name"].asString()),
++                       fmt::arg("index", data["idx"].asUInt()),
++                       fmt::arg("output", data["output"].asString()), fmt::arg("total", total),
++                       fmt::arg("windows", windows_str));
++  } else if (cfg["format"].isString()) {
+     auto format = cfg["format"].asString();
+     name = fmt::format(fmt::runtime(format), fmt::arg("icon", manager_.getIcon(name, data)),
+                        fmt::arg("value", name), fmt::arg("name", data["name"].asString()),
+                        fmt::arg("index", data["idx"].asUInt()),
+                        fmt::arg("output", data["output"].asString()), fmt::arg("total", total),
+                        fmt::arg("windows", windows_str));
+@@ -243,32 +250,32 @@ void Workspace::rebuildTaskbar(const std::vector<Json::Value>& my_windows) {
+ 
+ // ── Icon loading ─────────────────────────────────────────────────────────────
+ 
+ Glib::RefPtr<Gdk::Pixbuf> Workspace::loadIcon(const std::string& app_id, int size) {
+     if (app_id.empty()) return {};
+     auto app_info = Gio::DesktopAppInfo::create(app_id + ".desktop");
+-        
 +
-     if (!config_["disable-markup"].asBool()) {
-       static_cast<Gtk::Label*>(button.get_children()[0])->set_markup(name);
-     } else {
-       button.set_label(name);
+     if (app_info) {
+         auto icon = app_info->get_icon();
+         if (icon) {
+           auto theme = Gtk::IconTheme::get_default();
+           auto icon_info = theme->lookup_icon(icon, size, Gtk::ICON_LOOKUP_FORCE_SIZE);
+-        
++
+           if (icon_info) {
+               try {
+-                  
+-                  return icon_info.load_icon(); 
++
++                  return icon_info.load_icon();
+               } catch (...) {
+-                
++
+               }
+           }
+       }
      }
  
+     auto theme = Gtk::IconTheme::get_default();
+-    
++
+     auto tryLoad = [&](const std::string& name) -> Glib::RefPtr<Gdk::Pixbuf> {
+         if (!theme->has_icon(name)) return {};
+         try {
+             return theme->load_icon(name, size, Gtk::ICON_LOOKUP_FORCE_SIZE);
+         } catch (...) {
+             return {};
+@@ -288,7 +295,7 @@ Glib::RefPtr<Gdk::Pixbuf> Workspace::loadIcon(const std::string& app_id, int siz
+         if (auto pb = tryLoad(last)) return pb;
+     }
+ 
+     return {};
+ }
+ 
+-}  // namespace waybar::modules::niri
+\ No newline at end of file
++}  // namespace waybar::modules::niri

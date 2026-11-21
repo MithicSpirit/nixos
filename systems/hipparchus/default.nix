@@ -61,6 +61,9 @@
     allowUnfree = false; # TODO: make global?
   };
 
+  # FIXME: remove when no longer necessary for pyfa
+  nixpkgs.config.permittedInsecurePackages = ["python3.14-python-jose-3.5.0"];
+
   boot.loader.systemd-boot = {
     enable = true;
     editor = false;

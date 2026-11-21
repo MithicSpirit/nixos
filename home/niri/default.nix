@@ -422,7 +422,7 @@ in {
                   "thunderbird"
                   "org\\.signal\\.Signal"
                   "vesktop"
-                  "zulip"
+                  "org\\.zulip\\.Zulip"
                   "element-desktop"
                 ]));
         }
@@ -652,7 +652,7 @@ in {
         "niri/workspaces" = {
           format-named = "{name}";
           format = "#{index}";
-          sort-by = "id";
+          sort-by-coordinates = true;
           hide-empty = true;
         };
 
@@ -731,14 +731,10 @@ in {
         #workspaces {
           padding-right: 0.25em;
         }
-        #workspaces button {
+        #workspaces > button {
           padding: 1px 0.5em;
           border-radius: 0;
           border-width: 0;
-        }
-        #workspaces button > box {
-          min-height: 1.5em;
-          min-width: 1.5em;
         }
         #tray > widget > image {
           padding: 0 0.25em;

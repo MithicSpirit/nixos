@@ -32,11 +32,11 @@ package pkg *args: gitprepare
 
 [group('nixos')]
 build *args: gitprepare
-    nom build '.#nixosConfigurations.{{ host }}.config.system.build.toplevel' {{ args }}
+    nom build '{{ host-path }}' {{ args }}
 
 [group('nixos')]
-diff system='/run/booted-system': check build
-    dix diff --min-size-delta=16MiB '{{ system }}' ./result
+diff derivation='/run/booted-system': check build
+    dix diff --min-size-delta=16MiB '{{ derivation }}' ./result
 
 [group('nixos')]
 test: check (activate 'test') system
@@ -52,13 +52,22 @@ switch: add check (activate 'switch') system
 activate op: build (sudo "nixos " + op)
     sudo nixos-rebuild '{{ op }}' --flake '.#{{ host }}'
 
+[group('nixos')]
+see: gitprepare && confirm-see
+    nix build '{{ host-path }}' --dry-run
+
+[confirm('Continue?')]
+[group('nixos')]
+[private]
+confirm-see:
+
 # helpers
 
 [private]
 clean-artifact:
     rm -f result result-* repl-result-*
 
-[confirm]
+[confirm('Clean out system?')]
 [no-cd]
 [private]
 run-gc: (sudo 'Garbage collection') && boot clean
@@ -93,6 +102,7 @@ system:
     -@fastfetch
 
 host := `hostname`
+host-path := f'.#nixosConfigurations.{{ host }}.config.system.build.toplevel'
 
 set shell := ['bash', '-euo', 'pipefail', '-c']
 set script-interpreter := ['bash', '-euxo', 'pipefail']
