@@ -7,18 +7,18 @@ final: prev: {
         src = final.fetchFromGitHub {
           owner = "MithicSpirit";
           repo = "niri";
-          rev = "f7d350fd0cb537277cdf3b1157e6e5803be07595";
-          hash = "sha256-GnWy0yz2xRnVmatypbjWUunv1GlqKENLN5z1ZLkiTYw=";
+          rev = "6b58e8a40e4024bd9052b6e8398147ef0d83d594";
+          hash = "sha256-ubCFHONzPNT0z/hiEz6b55kW0+IV8mhuGRTN8Xme4hM=";
         };
-        doCheck = false;
         patches = [./niri-scripts.diff];
+        cargoDeps = final.rustPlatform.fetchCargoVendor {
+          inherit (finalAttrs) pname version src patches;
+          hash = "sha256-amul6HWKiR8MGSZJm3IcCYGfhG/oBqQcKeSLyo0li70=";
+        };
         buildFeatures =
           (prevAttrs.buildFeatures or [])
           ++ ["profile-with-tracy-allocations" "profile-with-tracy-ondemand"];
-        cargoDeps = final.rustPlatform.fetchCargoVendor {
-          inherit (finalAttrs) pname version src patches;
-          hash = "sha256-NXnkxL8/Ttb++ZjYM6+/X3m0IrZwk7Tnv6NtaznhsN4=";
-        };
+        doCheck = false;
       }
   );
 

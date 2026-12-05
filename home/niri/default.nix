@@ -230,7 +230,7 @@ in {
               }
               {
                 variable-refresh-rate = true;
-                force-render = 15;
+                offscreen-fps = 15;
                 _children =
                   toChildren "match"
                   ([
