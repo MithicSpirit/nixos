@@ -7,8 +7,8 @@ final: prev: {
         src = final.fetchFromGitHub {
           owner = "MithicSpirit";
           repo = "niri";
-          rev = "6b58e8a40e4024bd9052b6e8398147ef0d83d594";
-          hash = "sha256-ubCFHONzPNT0z/hiEz6b55kW0+IV8mhuGRTN8Xme4hM=";
+          rev = "c3064fc2d4d56fcc64e9ce079df3de23da2187dd";
+          hash = "sha256-5tByhMl6LXQU9zlfcM6PlsUgxxaUX93Vv1/aBUmMVQs=";
         };
         patches = [./niri-scripts.diff];
         cargoDeps = final.rustPlatform.fetchCargoVendor {

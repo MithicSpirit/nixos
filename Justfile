@@ -121,6 +121,7 @@ flatpak-check:
 [no-cd]
 flatpak-update:
     flatpak update
+    flatpak ps
 
 alias fwupd := fwupd-check
 
